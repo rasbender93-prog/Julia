@@ -1,0 +1,70 @@
+name: Validar Julia 7.49
+
+on:
+  push:
+    branches:
+      - integration/jarvis-7.49-android-blender
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  python-tests:
+    name: Testes Python
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+      - name: Instalar dependências
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+      - name: Executar testes
+        run: python -m pytest -q
+
+  android-build:
+    name: Compilação Android 7.49
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - name: Testes Kotlin e compilação APK
+        run: gradle --no-daemon -p android-native testDebugUnitTest assembleDebug
+      - name: Publicar APK de depuração
+        uses: actions/upload-artifact@v4
+        with:
+          name: Julia-Android-7.49-debug
+          path: android-native/app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+
+  blender-check:
+    name: Gerar e validar avatar Julia
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Instalar Blender
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y blender
+      - name: Gerar avatar
+        run: |
+          blender --background --python tools/blender/build_julia_rig_v749.py --             --input jarvis/static/assets/julia_starter_v736.glb             --output jarvis/static/assets/julia_functional_v749.glb
+      - name: Validar GLB
+        run: |
+          blender --background --python tools/blender/validate_julia_glb_v749.py --             --input jarvis/static/assets/julia_functional_v749.glb
+      - name: Publicar avatar
+        uses: actions/upload-artifact@v4
+        with:
+          name: Julia-Avatar-GLB-7.49
+          path: jarvis/static/assets/julia_functional_v749.glb
+          if-no-files-found: error
