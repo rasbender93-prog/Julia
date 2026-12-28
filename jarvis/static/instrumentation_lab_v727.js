@@ -1,0 +1,10 @@
+(()=>{'use strict';
+const $=id=>document.getElementById(id);
+const out=$('v727-output'); if(!out)return;
+const sensorInterfaces={temperature:['analog_concept','i2c_concept','one_wire_concept'],humidity:['i2c_concept','digital_concept'],pressure:['analog_concept','i2c_concept','spi_concept'],light:['i2c_concept','analog_concept'],mass:['bridge_concept','digital_concept'],ph:['analog_concept']};
+const labels={analog_concept:'Canal analógico',digital_concept:'Canal digital',i2c_concept:'I²C',spi_concept:'SPI',one_wire_concept:'1-Wire',bridge_concept:'Ponte'};
+function show(data){out.textContent=JSON.stringify(data,null,2)}
+$('v727-sensor').addEventListener('change',()=>{const opts=sensorInterfaces[$('v727-sensor').value]||[];$('v727-interface').innerHTML=opts.map(v=>`<option value="${v}">${labels[v]}</option>`).join('')});
+$('v727-contract').addEventListener('click',()=>{const sensor=$('v727-sensor').value;const units={temperature:'°C',humidity:'%RH',pressure:'kPa',light:'lux',mass:'g',ph:'pH'};show({mode:'virtual_channel_contract',channel:{name:$('v727-name').value,sensor_type:sensor,platform:$('v727-platform').value,interface:$('v727-interface').value,unit:units[sensor]},metadata_required:['folha de dados','faixa e precisão declaradas','método e data de calibração','condições da medição','origem e classe de evidência'],physical_connection:false,note:'Contrato conceitual local; não verifica hardware.'})});
+$('v727-series').addEventListener('click',()=>{const values=$('v727-values').value.split(',').map(x=>Number(x.trim()));if(!values.length||values.some(x=>!Number.isFinite(x))){show({error:'Informe números separados por vírgulas.'});return}const mean=values.reduce((a,b)=>a+b,0)/values.length;show({mode:'series_metadata_validation',channel_name:$('v727-series-name').value,unit:$('v727-unit').value,count:values.length,minimum:Math.min(...values),maximum:Math.max(...values),mean,range:Math.max(...values)-Math.min(...values),values_are_physical_measurements:false,note:'A validação no painel é demonstrativa. Dados não são autenticados nem tratados como medições calibradas.'})});
+})();

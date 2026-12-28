@@ -1,0 +1,2 @@
+# Optional dependency for Windows UI Automation in JARVIS 7.34
+pywinauto>=0.6.8,<0.7

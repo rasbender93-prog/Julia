@@ -1,0 +1,23 @@
+# Local secrets and runtime state
+.env
+jarvis.db
+jarvis.db-shm
+jarvis.db-wal
+weekly_review.json
+__pycache__/
+.pytest_cache/
+.venv/
+venv/
+*.pyc
+media_output/
+
+# Local database snapshots
+backups/
+
+# Runtime device-sync encryption material (never package or commit)
+data/device_transport.key
+data/device_transport.sqlite*
+# Runtime databases and transport keys are generated per installation
+jarvis.db*
+data/device_transport.key
+data/device_transport.sqlite*

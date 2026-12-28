@@ -1,0 +1,26 @@
+# OpenVPN Community server template — review for your OS/network before use.
+# Certificate/key files are intentionally absent; generate and protect them
+# using the official OpenVPN documentation and your platform's PKI workflow.
+port 1194
+proto udp
+dev tun
+topology subnet
+server 10.77.0.0 255.255.255.0
+ca /etc/openvpn/pki/ca.crt
+cert /etc/openvpn/pki/server.crt
+key /etc/openvpn/pki/server.key
+dh none
+tls-crypt /etc/openvpn/pki/tls-crypt.key
+verify-client-cert require
+remote-cert-tls client
+data-ciphers AES-256-GCM:AES-128-GCM
+auth SHA256
+keepalive 10 60
+persist-key
+persist-tun
+user nobody
+group nogroup
+verb 3
+status /var/log/openvpn/status.log
+# Do not push a default route or LAN routes unless the network owner
+# has explicitly approved the exact routing design.

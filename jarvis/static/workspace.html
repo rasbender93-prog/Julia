@@ -1,0 +1,414 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#101827"><title>JARVIS 7.24 — Painel Unificado</title><link rel="stylesheet" href="/static/style.css"><style>
+.workspace{max-width:1180px;margin:0 auto;padding:24px}.hero{padding:24px;border:1px solid var(--border,#344054);border-radius:18px;background:linear-gradient(130deg,#17263c,#101827)}.hero h1{margin:0 0 8px}.muted{opacity:.72}.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin:18px 0}.metric,.panel,.module{border:1px solid var(--border,#344054);border-radius:14px;padding:16px;background:var(--panel,#182233)}.metric strong{display:block;font-size:1.8rem}.modules{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}.module h3{margin:0 0 8px}.status{font-size:.8rem;padding:4px 8px;border-radius:20px;background:#254a3b;display:inline-block}.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;margin-top:18px}label{display:block;margin:10px 0 5px}input,textarea,select{width:100%;padding:10px;border-radius:8px;border:1px solid #526174;background:#101827;color:inherit}textarea{min-height:110px}button{padding:10px 14px;border-radius:9px;border:0;background:#3c78c5;color:white;cursor:pointer;margin-top:10px}.list-item{padding:10px 0;border-bottom:1px solid #344054}.warn{font-size:.9rem;padding:12px;border-left:3px solid #d6a34b;margin-top:16px}
+</style></head><body><main class="workspace"><section class="hero"><p class="muted">PLATAFORMA LOCAL-FIRST · VERSÃO 7.24</p><h1>JARVIS — Painel Unificado</h1><p>Um núcleo, memória contextual, pesquisa rastreável e módulos supervisionados.</p><div><a href="/">← Interface principal</a> · <button onclick="refresh()">Atualizar painel</button></div></section>
+<section class="cards" id="metrics"><div class="metric"><span class="muted">Memórias aprovadas</span><strong>—</strong></div><div class="metric"><span class="muted">Conectores catalogados</span><strong>—</strong></div><div class="metric"><span class="muted">Notas de pesquisa</span><strong>—</strong></div><div class="metric"><span class="muted">Decisões em aberto</span><strong>—</strong></div></section>
+<h2>Módulos do JARVIS</h2><section class="modules" id="modules"></section><div class="warn">Segurança: sem captura contínua de microfone/câmera, sem conexão a hardware neural ou estimulação. Conectores externos permanecem desativados até configuração e autorização próprias.</div>
+<section class="grid2"><div class="panel"><h2>Registrar nota de pesquisa</h2><form id="noteForm"><label>Área</label><select name="area"><option value="general">Geral</option><option value="neuroscience">Neurociência</option><option value="computing">Computação</option><option value="interfaces">Interfaces</option><option value="ethics">Ética e segurança</option><option value="multimodal">Multimodal</option></select><label>Título</label><input name="title" required maxlength="180"><label>Conteúdo / síntese</label><textarea name="body" required maxlength="12000"></textarea><label>URL/DOI (opcional)</label><input name="source_url" maxlength="1000"><button>Salvar nota local</button></form><p id="noteStatus" class="muted"></p></div>
+<div class="panel"><h2>Registrar decisão de projeto</h2><form id="decisionForm"><label>Área</label><select name="area"><option value="general">Geral</option><option value="conversation">Conversação</option><option value="connectors">Conectores</option><option value="bci">Laboratório BCI</option><option value="hardware">Hardware</option><option value="multimodal">Multimodal</option></select><label>Título</label><input name="title" required maxlength="180"><label>Decisão</label><textarea name="decision" required maxlength="4000"></textarea><label>Justificativa (opcional)</label><textarea name="rationale" maxlength="4000"></textarea><button>Registrar decisão</button></form><p id="decisionStatus" class="muted"></p></div></section>
+<section class="grid2"><div class="panel"><h2>Notas recentes</h2><div id="notes">Carregando…</div></div><div class="panel"><h2>Decisões registradas</h2><div id="decisions">Carregando…</div></div></section><section class="panel" style="margin-top:18px"><h2>JARVIS 7.6 · Inteligência de pesquisa</h2><p class="muted">Busca em metadados públicos, biblioteca bibliográfica, avaliação humana de evidências e exportação RIS/BibTeX.</p><form id="literatureForm"><label>Termos de pesquisa</label><input name="query" required minlength="3" maxlength="500" placeholder="Ex.: bidirectional brain-computer interface"><label>Fonte</label><select name="provider"><option value="both">Crossref + OpenAlex</option><option value="biomedical">PubMed + Europe PMC</option><option value="pubmed">PubMed</option><option value="europe_pmc">Europe PMC</option><option value="crossref">Crossref</option><option value="openalex">OpenAlex</option></select><button>Pesquisar literatura</button></form><p id="literatureStatus" class="muted"></p><div id="literatureResults"></div><div style="display:flex;gap:12px;flex-wrap:wrap"><a href="/api/v76/literature/export?format=ris" target="_blank">Exportar RIS</a><a href="/api/v76/literature/export?format=bibtex" target="_blank">Exportar BibTeX</a></div><p class="muted">A classificação do nível de evidência é manual e revisável. O sistema não presume eficácia, qualidade metodológica ou causalidade a partir de resumos.</p></section><p class="muted">Os dados são armazenados no SQLite local do JARVIS. Use o token principal já configurado no servidor.</p>
+<section class="panel" id="signal-lab-v79">
+  <h2>Laboratório de sinais — JARVIS 7.9</h2>
+  <p>Experimentos matemáticos com sinais artificiais. Não há conexão com sensores ou equipamentos neurais.</p>
+  <div class="form-grid">
+    <label>Nome <input id="v79-name" value="Demonstração sintética" maxlength="160"></label>
+    <label>Sinal <select id="v79-kind"><option value="synthetic_eeg">EEG sintético</option><option value="sine">Senoidal</option><option value="square">Quadrado</option></select></label>
+    <label>Amostragem (Hz) <input id="v79-rate" type="number" min="16" max="512" value="128"></label>
+    <label>Duração (s) <input id="v79-duration" type="number" min="1" max="8" value="4"></label>
+  </div>
+  <button id="v79-run">Gerar e analisar sinal</button>
+  <pre id="v79-result" aria-live="polite">Nenhum experimento executado.</pre>
+</section>
+<section class="panel" id="signal-visualization-v710" style="margin-top:18px">
+<h2>JARVIS 7.10 · Visualização e comparação</h2>
+<p class="muted">Gráficos do sinal, espectro de potência e espectrograma. Todos os dados desta área são sinais artificiais reproduzíveis.</p>
+<label>Experimento <select id="v710-experiment"><option value="">Carregando experimentos…</option></select></label>
+<button id="v710-load">Visualizar experimento</button> <button id="v710-refresh">Atualizar lista</button>
+<div class="grid2"><div><h3>Sinal no domínio do tempo</h3><canvas id="v710-time" width="720" height="220" style="width:100%;background:#0c1420;border-radius:8px"></canvas></div><div><h3>Espectro de potência</h3><canvas id="v710-spectrum" width="720" height="220" style="width:100%;background:#0c1420;border-radius:8px"></canvas></div></div>
+<h3>Espectrograma</h3><canvas id="v710-spectrogram" width="720" height="240" style="width:100%;background:#0c1420;border-radius:8px"></canvas>
+<h3>Comparar experimentos (selecione 2 a 5)</h3><div id="v710-compare-list" class="grid2"></div><button id="v710-compare">Comparar selecionados</button><pre id="v710-output" aria-live="polite">Selecione um experimento.</pre>
+<p class="muted">Aviso: os gráficos não são leituras de EEG nem dados clínicos.</p></section>
+<script src="/static/signal_lab_v79.js"></script><script src="/static/signal_visualization_v710.js"></script>
+
+<section class="panel" style="margin-top:18px" id="knowledgeGraphPanel"><h2>JARVIS 7.8 · Grafo de conhecimento</h2><p class="muted">Relaciona conceitos, perguntas, hipóteses, decisões, sínteses e referências. As relações são explícitas, com justificativa e proveniência; o sistema não presume conexões científicas.</p><div class="grid2"><form id="graphNodeForm"><h3>Novo conceito ou item</h3><label>Tipo</label><select name="node_type"><option value="concept">Conceito</option><option value="research_question">Pergunta de pesquisa</option><option value="hypothesis">Hipótese</option><option value="decision">Decisão</option><option value="synthesis">Síntese</option></select><label>Nome</label><input name="label" required maxlength="220"><label>Descrição</label><textarea name="description" maxlength="4000"></textarea><button>Adicionar ao grafo</button><p id="graphNodeStatus" class="muted"></p></form><div><h3>Pesquisar no grafo</h3><form id="graphSearchForm"><label>Termo</label><input name="q" required minlength="2" maxlength="220"><button>Pesquisar</button></form><div id="graphSearchResults" class="muted"></div></div></div><h3>Visão geral</h3><p id="graphCounts" class="muted">Carregando grafo…</p><div id="graphNodes"></div><p class="muted">As referências bibliográficas são importadas como nós. Relações entre elas só aparecem após registro explícito e revisão humana.</p></section>
+<section class="panel" id="bioinformatics-v713" style="margin-top:18px">
+<h2>JARVIS 7.13 · Alinhamento e busca em bases biológicas</h2>
+<p class="muted">Alinhamento pareado executado localmente com Biopython. A busca externa consulta apenas metadados públicos de UniProt ou ENA; as sequências digitadas no formulário de alinhamento não são enviadas.</p>
+<p id="v713-status" class="muted">Verificando módulo…</p>
+<div class="grid2">
+<form id="v713-align-form"><h3>Alinhamento pareado local</h3>
+<label>Sequência A (FASTA ou sequência simples)</label><textarea name="sequence_a" required maxlength="10000" placeholder=">sequencia_A&#10;ACGTACGT"></textarea>
+<label>Sequência B (FASTA ou sequência simples)</label><textarea name="sequence_b" required maxlength="10000" placeholder=">sequencia_B&#10;ACGTTCGT"></textarea>
+<label>Estratégia</label><select name="mode"><option value="global">Global — sequência inteira</option><option value="local">Local — melhor região coincidente</option></select>
+<label><input type="checkbox" name="save" checked> Salvar métricas e hashes localmente (sem salvar sequências)</label>
+<button>Alinhar sequências</button><pre id="v713-align-output" aria-live="polite">Nenhum alinhamento executado.</pre>
+</form>
+<div><h3>Busca em bancos públicos</h3>
+<form id="v713-search-form"><label>Fonte</label><select name="provider"><option value="uniprot">UniProt — proteínas</option><option value="ena">ENA — sequências nucleotídicas</option></select>
+<label>Termo ou expressão de busca</label><input name="query" required minlength="2" maxlength="180" placeholder="Ex.: hemoglobin AND organism_name:human"><button>Pesquisar metadados</button></form>
+<p id="v713-search-status" class="muted"></p><div id="v713-search-results"></div>
+</div></div>
+<h3>Catálogo de bases e recursos educacionais</h3><div id="v713-resources" class="grid2">Carregando catálogo…</div>
+<p class="muted">Acesso às fontes sujeito a disponibilidade, termos de uso e limites de cada instituição. Resultados são metadados de descoberta, não validação de identidade, função ou relevância clínica.</p>
+</section>
+<section class="panel" id="bioinformatics-v714" style="margin-top:18px">
+<h2>JARVIS 7.14 · Alinhamento múltiplo e conservação</h2>
+<p class="muted">Analisa registros FASTA que já estejam alinhados e tenham o mesmo comprimento. Calcula consenso, conservação por coluna, entropia e fração de gaps. As sequências são processadas localmente e não são armazenadas; ao salvar, apenas métricas e hashes são mantidos.</p>
+<p id="v714-msa-status" class="muted">Verificando módulo…</p>
+<form id="v714-msa-form"><label>FASTA com pelo menos três sequências previamente alinhadas</label><textarea name="fasta" required maxlength="100000" rows="10" placeholder=">seq_1&#10;ACGT-ACGT&#10;>seq_2&#10;ACGT-ACGT&#10;>seq_3&#10;ACGA-ACGT"></textarea>
+<label><input type="checkbox" name="save" checked> Salvar métricas e hashes, sem sequências</label><button>Analisar alinhamento múltiplo</button></form>
+<pre id="v714-msa-output" aria-live="polite">Nenhuma análise executada.</pre>
+<h3>Histórico de análises</h3><button type="button" id="v714-msa-refresh">Atualizar histórico</button><div id="v714-msa-runs"></div>
+<p class="muted">A análise não cria um alinhamento progressivo: exige sequências previamente alinhadas. Conservação e consenso são estatísticas descritivas, não inferência evolutiva ou funcional.</p>
+</section>
+<section class="panel" id="bioinformatics-v712" style="margin-top:18px">
+<h2>JARVIS 7.12 · Bioinformática com Biopython</h2>
+<p class="muted">Análise local de registros fornecidos pelo usuário em FASTA ou GenBank. Exibe estatísticas descritivas e associa metadados ao grafo de conhecimento. Não prevê função, patogenicidade ou fenótipos.</p>
+<p id="v712-bio-status" class="muted">Verificando Biopython…</p>
+<form id="v712-bio-form">
+<label>Formato</label><select name="file_format"><option value="fasta">FASTA</option><option value="genbank">GenBank</option></select>
+<label>Conteúdo do arquivo (colar texto)</label><textarea name="sequence_text" required maxlength="1000000" placeholder=">sequencia_exemplo\nACGTACGTNN"></textarea>
+<label><input type="checkbox" name="save_to_library" checked> Salvar estatísticas e hash no catálogo local e no grafo (a sequência original não é armazenada)</label>
+<button>Analisar sequência</button></form>
+<pre id="v712-bio-output" aria-live="polite">Nenhuma análise executada.</pre>
+<h3>Registros analisados</h3><div id="v712-bio-records">Carregando…</div>
+</section>
+
+<section class="panel" id="bioinformatics-v715" style="margin-top:18px">
+<h2>JARVIS 7.20 · Laboratório de proteínas</h2>
+<p class="muted">Calcula descritores teóricos de uma sequência proteica fornecida pelo usuário: massa molecular, ponto isoelétrico teórico, composição, aromaticidade, índice de instabilidade e GRAVY. Processamento local; apenas métricas e hash são salvos.</p>
+<p id="v715-protein-status" class="muted">Verificando módulo…</p>
+<form id="v715-protein-form"><label>Sequência proteica (uma sequência simples ou um único registro FASTA)</label><textarea name="sequence_text" required maxlength="12000" rows="7" placeholder=">proteina_exemplo&#10;ACDEFGHIKLMNPQRSTVWY"></textarea>
+<label><input type="checkbox" name="save" checked> Salvar métricas e hash, sem armazenar a sequência</label><button>Analisar proteína</button></form>
+<pre id="v715-protein-output" aria-live="polite">Nenhuma análise executada.</pre>
+<h3>Histórico de análises</h3><button type="button" id="v715-protein-refresh">Atualizar histórico</button><div id="v715-protein-history"></div>
+<p class="muted">Resultados teóricos e descritivos. Não equivalem a estrutura prevista ou medida, atividade biológica, diagnóstico ou avaliação clínica. Símbolos ambíguos não são aceitos nesta versão.</p>
+</section>
+<section class="panel" id="carbon-genomics-v716" style="margin-top:18px">
+<h2>JARVIS 7.16 · Genômica e materiais de carbono</h2>
+<p class="muted">Catálogo de pesquisa conceitual que relaciona classes de materiais carbonáceos a domínios biológicos estudados por genômica e multiômica. Distingue grafeno, carbono derivado de biomassa, biopolímeros e minerais carbonatos. Não contém protocolos laboratoriais nem desenho de engenharia genética.</p>
+<p id="v716-carbon-status" class="muted">Verificando módulo…</p>
+<label>Filtrar catálogo</label><input id="v716-carbon-query" placeholder="Ex.: grafeno, celulose, biomineralização">
+<button type="button" id="v716-carbon-search">Pesquisar catálogo</button>
+<div id="v716-carbon-catalog">Carregando catálogo…</div>
+<h3>Mapa conceitual</h3><select id="v716-carbon-material"><option value="graphene">Grafeno / óxido de grafeno reduzido</option><option value="carbon_nanotubes">Nanotubos de carbono</option><option value="biochar_biocarbon">Biocarvão / carbono derivado de biomassa</option><option value="bacterial_cellulose">Nanocelulose bacteriana</option><option value="carbon_dots">Pontos de carbono</option><option value="calcium_carbonate_biomineral">Carbonato de cálcio biomineral</option></select>
+<button type="button" id="v716-carbon-map">Gerar mapa de pesquisa</button><pre id="v716-carbon-map-output" aria-live="polite">Selecione uma classe de material.</pre>
+<h3>Registro de pergunta de pesquisa</h3><form id="v716-carbon-note-form"><label>Material</label><select name="material_id"><option value="graphene">Grafeno</option><option value="carbon_nanotubes">Nanotubos de carbono</option><option value="biochar_biocarbon">Biocarvão</option><option value="bacterial_cellulose">Nanocelulose bacteriana</option><option value="carbon_dots">Pontos de carbono</option><option value="calcium_carbonate_biomineral">Carbonato de cálcio</option></select><label>Pergunta</label><input name="question" required maxlength="500"><label>Interpretação / nota</label><textarea name="interpretation" required maxlength="3000" rows="4"></textarea><label>Nível de evidência</label><select name="evidence_level"><option value="not_assessed">Não avaliado</option><option value="review">Revisão</option><option value="human_study">Estudo humano</option><option value="preclinical">Pré-clínico</option><option value="computational">Computacional</option><option value="hypothesis">Hipótese</option></select><button>Salvar nota de pesquisa</button></form><pre id="v716-carbon-note-output" aria-live="polite"></pre><h3>Notas registradas</h3><div id="v716-carbon-notes">Carregando…</div>
+<p class="muted">Interpretação: a genômica pode caracterizar metabolismo, biofilmes, matrizes extracelulares e interfaces biológicas. Ela não codifica diretamente a geometria de grafeno ou nanotubos. Correlação ômica não demonstra causalidade nem uma rota de fabricação.</p>
+</section>
+<section class="panel" id="biopolymer-genomics-v717" style="margin-top:18px">
+<h2>JARVIS 7.17 · Genômica de biopolímeros e materiais carbono-biohíbridos</h2>
+<p class="muted">Laboratório documental e computacional para relacionar genômica pública, biopolímeros naturais e estudos de compósitos com materiais carbonáceos preexistentes. Não projeta organismos, edição genética ou síntese de nanomateriais.</p>
+<p id="v717-status" class="muted">Verificando módulo…</p>
+<h3>Objetivo científico</h3><div id="v717-objective" class="list-item">Carregando objetivo…</div>
+<label>Pesquisar biopolímeros e relações biohíbridas</label><input id="v717-query" placeholder="Ex.: celulose, PHA, alginato, grafeno, nanotubos"> <button type="button" id="v717-search">Pesquisar</button><div id="v717-catalog">Carregando catálogo…</div>
+<h3>Mapa de pesquisa</h3><select id="v717-topic"><option value="bacterial_cellulose">Celulose bacteriana</option><option value="pha">PHA</option><option value="alginate">Alginato</option><option value="chitin_chitosan">Quitina e quitosana</option><option value="lignocellulose">Lignocelulose</option><option value="polymer_matrix_existing_graphene">Matriz biopolimérica + grafeno preexistente</option><option value="polymer_matrix_existing_cnt">Matriz biopolimérica + nanotubos preexistentes</option><option value="biomass_derived_carbon">Carbono derivado de biomassa</option><option value="cellular_response_nanocarbon">Resposta celular a nanocarbonos</option></select><button type="button" id="v717-map-button">Abrir mapa</button><pre id="v717-map">Selecione um tema.</pre>
+<h3>Registrar pergunta científica</h3><form id="v717-note-form"><label>Tema</label><select name="topic_id"><option value="bacterial_cellulose">Celulose bacteriana</option><option value="pha">PHA</option><option value="alginate">Alginato</option><option value="chitin_chitosan">Quitina e quitosana</option><option value="lignocellulose">Lignocelulose</option><option value="polymer_matrix_existing_graphene">Matriz + grafeno</option><option value="polymer_matrix_existing_cnt">Matriz + nanotubos</option><option value="biomass_derived_carbon">Carbono de biomassa</option><option value="cellular_response_nanocarbon">Resposta celular</option></select><label>Pergunta</label><input name="question" required maxlength="500"><label>Interpretação / nota</label><textarea name="interpretation" required maxlength="3000" rows="3"></textarea><label>Nível de evidência</label><select name="evidence_level"><option value="not_assessed">Não avaliado</option><option value="review">Revisão</option><option value="computational">Computacional</option><option value="preclinical">Pré-clínico</option><option value="hypothesis">Hipótese</option></select><button>Salvar nota</button></form><pre id="v717-note-result"></pre><h3>Notas salvas</h3><div id="v717-notes"></div>
+<p class="muted">Limite interpretativo: associação genômica não demonstra causalidade. Biopolímeros, biochar, carbono grafítico, grafeno e nanotubos são classes distintas. Não são fornecidas instruções de cultivo, modificação genética, exposição celular ou fabricação de nanomateriais.</p>
+</section>
+
+<section class="panel" style="margin-top:18px" id="v718-omics">
+<h2>JARVIS 7.20 · Descoberta multiômica pública</h2>
+<p class="muted">Gere links de busca para bases públicas e registre metadados revisados. Nenhuma sequência é baixada automaticamente.</p>
+<div class="grid2">
+ <div><label>Consulta</label><input id="v718-query" maxlength="180" value="bacterial cellulose genomics"><label>Área</label>
+ <select id="v718-domain"><option value="all">Todas as fontes</option><option value="genome">Genoma</option><option value="transcriptome">Transcriptoma</option><option value="proteome">Proteoma</option><option value="literature">Literatura</option><option value="biopolymer">Biopolímeros</option></select>
+ <button id="v718-search">Gerar links públicos</button><div id="v718-links"></div></div>
+ <div><h3>Fontes catalogadas</h3><div id="v718-sources">Carregando…</div><p id="v718-status" class="muted"></p></div>
+</div>
+<h3>Registrar metadado revisado</h3>
+<form id="v718-record-form" class="grid2">
+ <div><label>Fonte</label><select name="source_id"><option value="ncbi_geo">NCBI GEO</option><option value="ena">ENA</option><option value="uniprot">UniProtKB</option><option value="ebi_proteins">EMBL-EBI Proteins API</option><option value="biostudies">BioStudies</option><option value="europe_pmc">Europe PMC</option><option value="pubmed">PubMed</option></select>
+ <label>Accession / identificador</label><input name="accession" required maxlength="500">
+ <label>Organismo</label><input name="organism" required maxlength="500">
+ <label>Tipo ômico</label><select name="omics_type"><option>genome</option><option>transcriptome</option><option>proteome</option><option>multiomics</option><option>literature</option></select>
+ <label>Tema de biopolímero</label><input name="biopolymer_topic" required maxlength="500" placeholder="Ex.: celulose bacteriana"></div>
+ <div><label>Ensaio ou tipo de registro</label><input name="assay_or_record_type" required maxlength="500">
+ <label>DOI (se houver; use N/A se não houver)</label><input name="publication_doi" required maxlength="500">
+ <label>Nível de evidência</label><select name="evidence_level"><option>database_metadata</option><option>review</option><option>observational_omics</option><option>experimental_publication</option><option>not_assessed</option></select>
+ <label>URL pública da fonte</label><input name="source_url" required maxlength="500" placeholder="https://…">
+ <label>Notas de avaliação</label><textarea name="notes" maxlength="2000"></textarea><button>Salvar registro local</button></div>
+</form><p id="v718-record-status" class="muted"></p><h3>Registros salvos</h3><div id="v718-records">Carregando…</div>
+<p class="warn">Interpretação: accession e metadados identificam um registro; não provam expressão funcional, causalidade, desempenho de material ou biossíntese de grafeno/CNT. Verifique versão, licença, desenho do estudo e evidência original.</p>
+</section>
+<script src="/static/multiomics_v718.js"></script>
+
+<section class="panel" style="margin-top:18px" id="v719-genetics-lab">
+<h2>JARVIS 7.20 · Laboratório Virtual de Pesquisa em Genética</h2>
+<p class="muted">Ambiente digital para planejar projetos, organizar dados públicos/sintéticos, documentar evidências e acompanhar governança.</p>
+<div class="grid2">
+ <div><h3>Estrutura do laboratório virtual</h3><div id="v719-framework">Carregando…</div></div>
+ <div><h3>Trilha de formação</h3><div id="v719-training">Carregando…</div><p id="v719-status" class="muted"></p></div>
+</div>
+<h3>Registrar projeto de pesquisa</h3>
+<form id="v719-project-form" class="grid2">
+ <div><label>Título</label><input name="title" required maxlength="180">
+ <label>Pergunta/objetivo científico</label><textarea name="objective" required maxlength="2000"></textarea>
+ <label>Área</label><select name="research_area"><option value="genomics">Genômica</option><option value="transcriptomics">Transcriptômica</option><option value="proteomics">Proteômica</option><option value="comparative_genomics">Genômica comparativa</option><option value="biopolymer_genomics">Genômica de biopolímeros</option><option value="bioinformatics">Bioinformática</option><option value="literature_review">Revisão de literatura</option></select></div>
+ <div><label>Escopo de dados</label><select name="data_scope"><option value="public_or_synthetic">Públicos ou sintéticos</option><option value="public_only">Somente públicos</option><option value="synthetic_only">Somente sintéticos</option></select>
+ <label>Supervisão/revisão</label><select name="oversight_status"><option value="not_reviewed">Ainda não revisado</option><option value="pending_institutional_review">Aguardando revisão institucional</option><option value="approved_by_institution">Aprovado pela instituição</option><option value="not_applicable_digital_only">Somente digital; não aplicável</option></select>
+ <label>Notas</label><textarea name="notes" maxlength="3000"></textarea><button>Salvar projeto</button></div>
+</form><p id="v719-project-status" class="muted"></p>
+<h3>Projetos registrados</h3><div id="v719-projects">Carregando…</div>
+<p class="warn">Limite de segurança: o JARVIS 7.20 é exclusivamente digital. Não fornece protocolos laboratoriais, instruções de manipulação de organismos, edição genética, aquisição de equipamentos ou implantação de laboratório físico. Atividades físicas exigem instituição responsável, profissionais qualificados, avaliação de risco e aprovações formais.</p>
+</section>
+<script src="/static/genetics_lab_v719.js"></script>
+
+<section class="panel" style="margin-top:18px" id="v720-evidence">
+<h2>JARVIS 7.20 · Gestão de evidências científicas</h2>
+<p class="muted">Vincule projetos, publicações, datasets e afirmações científicas. A avaliação de qualidade permanece humana.</p>
+<div class="grid2">
+ <div><h3>Novo projeto</h3><form id="v720-project-form">
+ <label>Título</label><input name="title" required maxlength="180">
+ <label>Pergunta de pesquisa</label><textarea name="question" required maxlength="1500"></textarea>
+ <label>Área</label><select name="research_area"><option value="genetics">Genética</option><option value="genomics">Genômica</option><option value="transcriptomics">Transcriptômica</option><option value="proteomics">Proteômica</option><option value="bioinformatics">Bioinformática</option><option value="biopolymer_genomics">Genômica de biopolímeros</option><option value="materials_science">Ciência dos materiais</option><option value="other">Outra</option></select>
+ <label>Estado</label><select name="status"><option value="planning">Planejamento</option><option value="collecting_evidence">Coletando evidências</option><option value="analysis">Análise</option><option value="review">Revisão</option><option value="completed">Concluído</option><option value="paused">Pausado</option></select><button>Criar projeto</button></form><p id="v720-project-status" class="muted"></p></div>
+ <div><h3>Projeto ativo</h3><label>Selecionar projeto</label><select id="v720-project-select"></select><button id="v720-report">Gerar relatório de rastreabilidade</button><div id="v720-report-view"></div></div>
+</div>
+<div class="grid2">
+ <div><h3>Adicionar fonte de evidência</h3><form id="v720-evidence-form">
+ <label>Tipo</label><select name="item_type"><option value="publication">Publicação</option><option value="dataset">Dataset</option><option value="database_record">Registro de base de dados</option><option value="review">Revisão</option><option value="analysis">Análise computacional</option><option value="guideline">Diretriz</option><option value="other">Outro</option></select>
+ <label>Título</label><input name="title" required maxlength="250">
+ <label>URL HTTPS pública</label><input name="source_url" type="url" required>
+ <label>DOI / accession / identificador</label><input name="identifier" maxlength="200">
+ <label>Nível de evidência</label><select name="evidence_level"><option value="not_assessed">Não avaliado</option><option value="database_metadata">Metadado de base</option><option value="preprint">Preprint</option><option value="case_or_single_study">Relato/estudo individual</option><option value="observational_study">Observacional</option><option value="experimental_study">Experimental publicado</option><option value="systematic_review">Revisão sistemática</option><option value="guideline">Diretriz</option></select>
+ <label>Síntese</label><textarea name="summary" required maxlength="3000"></textarea><label>Limitações</label><textarea name="limitations" maxlength="2000"></textarea><button>Salvar fonte</button></form><p id="v720-evidence-status" class="muted"></p></div>
+ <div><h3>Registrar afirmação científica</h3><form id="v720-claim-form">
+ <label>Afirmação</label><textarea name="claim" required maxlength="1200"></textarea>
+ <label>Confiança atribuída pelo pesquisador</label><select name="confidence"><option value="not_assessed">Não avaliada</option><option value="low">Baixa</option><option value="moderate">Moderada</option><option value="high">Alta</option><option value="contested">Controversa</option></select>
+ <label>Justificativa e ressalvas</label><textarea name="rationale" required maxlength="2000"></textarea>
+ <button>Salvar afirmação</button></form><p id="v720-claim-status" class="muted"></p><h3>Fontes e afirmações do projeto</h3><div id="v720-project-records"></div></div>
+</div>
+<p class="warn">O JARVIS registra a avaliação declarada pelo pesquisador; não certifica que uma publicação seja correta nem que uma associação seja causal. Vincule fontes e documente limitações antes de formular conclusões.</p>
+</section>
+<script src="/static/research_evidence_v720.js"></script>
+<section class="panel" style="margin-top:18px" id="v721-bioprocess">
+<h2>JARVIS 7.21 · Molecular & Bioprocess Research Studio</h2>
+<p class="muted">Catálogo descritivo de biopolímeros, registro de literatura e estatística didática com dados sintéticos.</p>
+<div id="v721-polymer-catalog" class="grid2">Carregando catálogo…</div>
+<h3>Registrar referência ou análise publicada</h3>
+<form id="v721-record-form" class="grid2">
+<div><label>Área</label><select name="record_type"><option value="biopolymer">Biopolímero</option><option value="molecular_structure">Estrutura molecular</option><option value="bioprocess_concepts">Conceitos de bioprocessos</option><option value="pharmaceutical_literature">Literatura farmacêutica</option><option value="biomaterials">Biomateriais</option></select>
+<label>Título</label><input name="title" required maxlength="250"><label>DOI / PDB / identificador</label><input name="identifier" maxlength="200"></div>
+<div><label>URL HTTPS (opcional)</label><input name="source_url" type="url"><label>Síntese</label><textarea name="summary" required maxlength="3000"></textarea><label>Limitações</label><textarea name="limitations" maxlength="2000"></textarea><button>Salvar registro</button></div></form><p id="v721-record-status" class="muted"></p>
+<h3>Modelo didático com dados sintéticos</h3><p>Insira números separados por vírgula para obter estatística descritiva, sem previsão ou controle de bioprocesso.</p>
+<div class="grid2"><div><label>Valores sintéticos</label><input id="v721-values" value="1, 2, 3, 4"><button type="button" id="v721-run-model">Calcular estatística</button></div><pre id="v721-model-output">Aguardando dados sintéticos.</pre></div>
+<h3>Registros</h3><div id="v721-record-list"></div>
+<p class="warn">Módulo exclusivamente digital e documental. Não fornece protocolos, parâmetros de síntese, receitas, otimização de rendimento, instruções de produção de medicamentos ou controle de equipamentos. Não é um sistema de fabricação farmacêutica.</p>
+</section>
+<div class="panel" id="v722-molecular-viewer" style="margin-top:18px">
+<h2>JARVIS 7.22 · Visualizador molecular 3D</h2>
+<p class="muted">Visualização interativa de estruturas públicas PDB/mmCIF ou arquivos locais. O visualizador não prevê atividade farmacológica, não modifica moléculas e não executa desenho de compostos.</p>
+<div class="grid2">
+ <div>
+  <label for="v722-pdb-id">Identificador PDB (4 caracteres)</label>
+  <input id="v722-pdb-id" value="1CRN" maxlength="4" autocomplete="off" placeholder="Ex.: 1CRN">
+  <button type="button" id="v722-load-pdb">Carregar estrutura pública</button>
+  <label for="v722-file">Ou abrir arquivo local PDB / CIF / mmCIF</label>
+  <input id="v722-file" type="file" accept=".pdb,.ent,.cif,.mmcif,.mcif,text/plain,chemical/x-pdb">
+  <label for="v722-style">Representação</label>
+  <select id="v722-style"><option value="cartoon">Cartoon</option><option value="stick">Bastões</option><option value="sphere">Esferas</option><option value="line">Linhas</option><option value="cross">Traços</option></select>
+  <label for="v722-color">Coloração</label>
+  <select id="v722-color"><option value="spectrum">Espectro por cadeia</option><option value="chain">Por cadeia</option><option value="ss">Estrutura secundária</option><option value="element">Por elemento</option></select>
+  <button type="button" id="v722-reset">Centralizar / ajustar zoom</button>
+  <button type="button" id="v722-clear">Limpar visualização</button>
+ </div>
+ <div><div id="v722-viewer" role="img" aria-label="Visualizador tridimensional de estrutura molecular" style="height:420px;min-height:300px;background:#07111f;border:1px solid #526174;border-radius:12px;overflow:hidden"></div><p id="v722-status" class="muted" aria-live="polite">Carregando biblioteca de visualização…</p></div>
+</div>
+<p class="muted">Fonte de estruturas públicas: RCSB Protein Data Bank. Acesso por identificador requer conexão à internet. Arquivos locais permanecem no navegador e não são enviados ao servidor.</p>
+</div>
+<script src="https://3dmol.org/build/3Dmol-min.js"></script>
+<script src="/static/molecular_viewer_v722.js"></script>
+
+<section class="panel" id="v724-pipeline" style="margin-top:18px">
+<h2>JARVIS 7.24 · Desenvolvimento integrado de biomateriais</h2>
+<p class="muted">Fluxo rastreável desde a pergunta genômica até os requisitos conceituais de um bioprocessador. Registra evidências, hipóteses, limitações e decisões; não controla equipamentos nem define operações de laboratório.</p>
+<div class="grid2">
+<div><h3>Novo projeto</h3><label for="v724-title">Título</label><input id="v724-title" maxlength="180" placeholder="Ex.: biomaterial baseado em biopolímero"/><label for="v724-objective">Objetivo de pesquisa</label><textarea id="v724-objective" maxlength="1500" placeholder="Descreva a pergunta e o resultado documental esperado."></textarea><label for="v724-scope">Escopo e limites</label><textarea id="v724-scope" maxlength="1200" placeholder="Fontes, dados, premissas e limites conhecidos."></textarea><button type="button" id="v724-create">Criar projeto</button></div>
+<div><h3>Registrar avanço</h3><label for="v724-project">Projeto</label><select id="v724-project"><option value="">Carregando projetos…</option></select><label for="v724-stage">Etapa do ciclo</label><select id="v724-stage"><option value="genomic_question">1 · Projeto genômico</option><option value="bioinformatics_evidence">2 · Evidência bioinformática/multiômica</option><option value="biopolymer_candidate">3 · Candidato a biopolímero</option><option value="material_model">4 · Modelo conceitual do biomaterial</option><option value="characterization_plan">5 · Plano de caracterização</option><option value="bioprocess_concept">6 · Conceito de bioprocesso</option><option value="bioprocessor_requirements">7 · Requisitos do bioprocessador</option><option value="review_gate">8 · Revisão e decisão</option></select><label for="v724-kind">Tipo</label><select id="v724-kind"><option value="question">Pergunta</option><option value="dataset_metadata">Metadados de conjunto de dados</option><option value="analysis_summary">Síntese de análise</option><option value="publication">Publicação</option><option value="hypothesis">Hipótese</option><option value="material_description">Descrição de material</option><option value="property_record">Propriedade documentada</option><option value="risk_review">Revisão de riscos</option><option value="system_requirement">Requisito de sistema</option><option value="decision">Decisão</option><option value="other">Outro</option></select><label for="v724-record-title">Título do registro</label><input id="v724-record-title" maxlength="220"/><label for="v724-description">Descrição / síntese</label><textarea id="v724-description" maxlength="4000"></textarea></div>
+</div>
+<div class="grid2"><div><label for="v724-evidence">Classe de evidência</label><select id="v724-evidence"><option value="not_assessed">Não avaliada</option><option value="hypothesis">Hipótese</option><option value="synthetic_demo">Demonstração sintética</option><option value="literature_reported">Relatada na literatura</option><option value="public_database_metadata">Metadados de base pública</option><option value="computational_result">Resultado computacional</option><option value="experimental_result_user_supplied">Resultado experimental informado pelo usuário</option></select><label for="v724-url">Fonte HTTPS (opcional)</label><input id="v724-url" maxlength="1000" placeholder="https://doi.org/..."/></div><div><label for="v724-identifier">DOI / accession / identificador</label><input id="v724-identifier" maxlength="200"/><label for="v724-limitations">Limitações e incertezas</label><textarea id="v724-limitations" maxlength="2000"></textarea><button type="button" id="v724-add">Adicionar registro</button></div></div>
+<p id="v724-status" class="muted" aria-live="polite">Preparando pipeline…</p><button type="button" id="v724-report-button">Atualizar relatório do projeto</button><div id="v724-report" aria-live="polite"></div>
+<p class="warn">O “bioprocessador” nesta versão é um objeto de requisitos e documentação de sistema: finalidade, rastreabilidade, supervisão, segurança e validação. Não há projeto de fabricação, parâmetros operacionais, instruções de cultivo/síntese ou controle de equipamento.</p>
+</section><script src="/static/biomaterials_pipeline_v724.js"></script>
+
+<section class="panel" id="v725-embedded-lab" style="margin-top:18px">
+<h2>JARVIS 7.25 · Laboratório Virtual de Sistemas Embarcados</h2>
+<p class="muted">Ambiente de projeto para Arduino, ESP32 e Raspberry Pi: arquitetura, documentação, pseudocódigo, testes e simulação lógica com dados sintéticos. Não acessa placas, portas USB/serial, GPIO, rádio ou dispositivos físicos.</p>
+<div class="grid2">
+<div><h3>Novo projeto embarcado</h3><label for="v725-title">Título</label><input id="v725-title" maxlength="180" placeholder="Ex.: Monitor virtual de dados de biomateriais"/><label for="v725-platform">Plataforma</label><select id="v725-platform"><option value="arduino">Arduino</option><option value="esp32">ESP32</option><option value="raspberry_pi">Raspberry Pi</option></select><label for="v725-type">Tipo de projeto</label><select id="v725-type"><option value="biomaterials_data_pipeline">Pipeline de dados de biomateriais</option><option value="sensor_dashboard">Painel de dados de sensores (simulado)</option><option value="data_logger_concept">Registrador de dados conceitual</option><option value="iot_monitor_concept">Monitor IoT conceitual</option><option value="edge_processing">Processamento de borda</option><option value="educational_exercise">Exercício educacional</option><option value="other">Outro</option></select><label for="v725-objective">Objetivo</label><textarea id="v725-objective" maxlength="1500"></textarea><label for="v725-desc">Descrição</label><textarea id="v725-desc" maxlength="2000"></textarea><button type="button" id="v725-create">Criar projeto</button></div>
+<div><h3>Registrar artefato</h3><label for="v725-project">Projeto</label><select id="v725-project"><option value="">Carregando…</option></select><label for="v725-kind">Tipo de artefato</label><select id="v725-kind"><option value="architecture_note">Nota de arquitetura</option><option value="pseudocode">Pseudocódigo</option><option value="source_excerpt">Trecho de código</option><option value="test_case">Caso de teste</option><option value="simulation_result">Resultado de simulação</option><option value="interface_contract">Contrato de interface/API</option><option value="risk_review">Revisão de riscos</option><option value="other">Outro</option></select><label for="v725-art-title">Título</label><input id="v725-art-title" maxlength="200"/><label for="v725-content">Conteúdo</label><textarea id="v725-content" maxlength="6000"></textarea><label for="v725-evidence">Natureza do registro</label><select id="v725-evidence"><option value="concept">Conceito</option><option value="synthetic_simulation">Simulação sintética</option><option value="documentation_reference">Referência documental</option><option value="user_supplied_result">Resultado informado pelo usuário</option><option value="not_assessed">Não avaliado</option></select><label for="v725-source">Fonte HTTPS (opcional)</label><input id="v725-source" maxlength="1000"/><label for="v725-limits">Limitações</label><textarea id="v725-limits" maxlength="1500"></textarea><button type="button" id="v725-add">Salvar artefato</button></div>
+</div>
+<h3>Simulador lógico abstrato</h3><p class="muted">Teste uma máquina de estados sem representar pinos, sinais elétricos ou tempos físicos.</p><div class="grid2"><div><label for="v725-states">Estados (separados por vírgula)</label><input id="v725-states" value="INATIVO,COLETANDO,ANALISANDO"/><label for="v725-initial">Estado inicial</label><input id="v725-initial" value="INATIVO"/><label for="v725-transitions">Transições (uma por linha: origem,eventual,destino)</label><textarea id="v725-transitions" rows="4" placeholder="INATIVO,iniciar,COLETANDO&#10;COLETANDO,concluir,ANALISANDO"></textarea><button type="button" id="v725-simulate">Executar simulação lógica</button></div><div id="v725-sim-output" aria-live="polite" class="list-item">Aguardando cenário.</div></div>
+<p id="v725-status" class="muted" aria-live="polite">Preparando laboratório…</p><button type="button" id="v725-report-button">Atualizar relatório</button><div id="v725-report" aria-live="polite"></div>
+<p class="warn">Esta versão não compila nem grava firmware e não orienta montagem ou ligação elétrica. Qualquer prototipagem física futura requer avaliação de segurança, supervisão qualificada e validação independente.</p>
+</section><script src="/static/embedded_lab_v725.js"></script>
+
+<section class="panel" id="v723-biomaterials" style="margin-top:18px">
+<h2>JARVIS 7.23 · Biblioteca comparativa de biomateriais</h2>
+<p class="muted">Comparação qualitativa de materiais com limitações explícitas. Não estima desempenho nem substitui dados experimentais publicados.</p>
+<div class="grid2">
+ <div><label for="v723-materials">Materiais (selecione 2 a 5)</label>
+ <select id="v723-materials" multiple size="5" aria-describedby="v723-help"><option value="chitin">Quitina</option><option value="chitosan">Quitosana</option><option value="cellulose">Celulose</option><option value="alginate">Alginato</option><option value="pha">PHA</option></select>
+ <p id="v723-help" class="muted">Use Ctrl (Windows) ou toque múltiplo compatível para selecionar vários itens.</p>
+ <button type="button" id="v723-compare">Comparar materiais</button></div>
+ <div id="v723-output" aria-live="polite"><p class="muted">Selecione os materiais para visualizar dimensões de pesquisa e limitações.</p></div>
+</div>
+<p class="warn">As estruturas poliméricas exibidas nesta área são descrições de unidades repetitivas, não modelos 3D conformacionais de amostras reais. Não há projeto de formulação, síntese ou produção farmacêutica.</p>
+</section>
+<script src="/static/biomaterials_v723.js"></script>
+<script src="/static/bioprocess_studio_v721.js"></script>
+</main><script src="/static/workspace.js"></script><script src="/static/bioinformatics_v712.js"></script><script src="/static/bioinformatics_v713.js"></script><script src="/static/bioinformatics_v714.js"></script><script src="/static/bioinformatics_v715.js"></script><script src="/static/carbon_genomics_v716.js"></script><script src="/static/biopolymer_genomics_v717.js"></script><link rel="stylesheet" href="/static/desktop_companion_v729.css"><script src="/static/desktop_companion_v729.js"></script><link rel="stylesheet" href="/static/julia_v734.css"><script src="/static/julia_v734.js"></script><link rel="stylesheet" href="/static/application_studio_v735.css"><script src="/static/application_studio_v735.js"></script><script type="module" src="/static/julia_glb_v749.js"></script></body></html>
+
+<section class="panel" id="v726-virtual-twin" style="margin-top:18px">
+<h2>JARVIS 7.26 · Simulação de telemetria e gêmeo digital</h2>
+<p class="muted">Gera sinais matemáticos sintéticos, aplica média móvel e identifica excursões em limites demonstrativos. Não recebe dados de sensores reais.</p>
+<div class="grid2">
+<div><h3>Gerador de telemetria sintética</h3>
+<label for="v726-name">Nome do sinal</label><input id="v726-name" value="temperatura_demo" maxlength="60"/>
+<label for="v726-points">Quantidade de pontos (3–200)</label><input id="v726-points" type="number" min="3" max="200" value="30"/>
+<label for="v726-base">Linha de base</label><input id="v726-base" type="number" value="10"/>
+<label for="v726-amp">Amplitude</label><input id="v726-amp" type="number" min="0" value="4"/>
+<label for="v726-low">Limite inferior demonstrativo</label><input id="v726-low" type="number" value="5"/>
+<label for="v726-high">Limite superior demonstrativo</label><input id="v726-high" type="number" value="13"/>
+<label for="v726-window">Janela da média móvel</label><input id="v726-window" type="number" min="1" max="20" value="3"/>
+<button type="button" id="v726-run">Gerar e analisar série</button></div>
+<div><h3>Gêmeo digital conceitual</h3>
+<p class="muted">Descreva estados abstratos e transições de um sistema virtual.</p>
+<label for="v726-states">Estados separados por vírgula</label><input id="v726-states" value="INATIVO,COLETA,ANALISE,RELATORIO"/>
+<label for="v726-initial">Estado inicial</label><input id="v726-initial" value="INATIVO"/>
+<label for="v726-transitions">Transições: origem,destino (uma por linha)</label><textarea id="v726-transitions" rows="4">INATIVO,COLETA
+COLETA,ANALISE
+ANALISE,RELATORIO</textarea>
+<button type="button" id="v726-twin-run">Simular máquina de estados</button></div>
+</div>
+<div id="v726-output" class="list-item" aria-live="polite">Aguardando simulação.</div>
+<p id="v726-status" class="muted" aria-live="polite"></p>
+<p class="warn">Dados inteiramente sintéticos. Limites não são critérios laboratoriais ou clínicos. O gêmeo digital é conceitual e não controla, monitora ou representa fielmente um equipamento físico.</p>
+</section>
+<script src="/static/virtual_twin_v726.js"></script>
+<section class="panel" id="v727-instrumentation" style="margin-top:18px">
+<h2>JARVIS 7.27 · Laboratório virtual de instrumentação e aquisição</h2>
+<p class="muted">Catálogo de sensores, contratos lógicos de canais e validação descritiva de séries. Sem acesso a hardware ou aquisição física.</p>
+<div class="grid2">
+<div><h3>Contrato de canal virtual</h3>
+<label for="v727-name">Nome do canal</label><input id="v727-name" value="temperatura_demo" maxlength="80"/>
+<label for="v727-platform">Plataforma-alvo</label><select id="v727-platform"><option value="arduino">Arduino</option><option value="esp32" selected>ESP32</option><option value="raspberry_pi">Raspberry Pi</option></select>
+<label for="v727-sensor">Família de sensor</label><select id="v727-sensor"><option value="temperature">Temperatura</option><option value="humidity">Umidade relativa</option><option value="pressure">Pressão</option><option value="light">Luz</option><option value="mass">Massa (conceitual)</option><option value="ph">pH (conceitual)</option></select>
+<label for="v727-interface">Interface conceitual</label><select id="v727-interface"><option value="analog_concept">Canal analógico</option><option value="i2c_concept">I²C</option><option value="one_wire_concept">1-Wire</option></select>
+<button type="button" id="v727-contract">Gerar contrato do canal</button></div>
+<div><h3>Validação de série</h3>
+<label for="v727-series-name">Nome do canal</label><input id="v727-series-name" value="temperatura_demo"/>
+<label for="v727-unit">Unidade</label><input id="v727-unit" value="°C" maxlength="20"/>
+<label for="v727-values">Valores separados por vírgulas</label><textarea id="v727-values" rows="4">21.1,21.3,21.4,21.2,21.5</textarea>
+<button type="button" id="v727-series">Validar série e resumir</button></div>
+</div>
+<pre id="v727-output" class="list-item" aria-live="polite">Aguardando operação.</pre>
+<p class="warn">Resultados deste laboratório são contratos documentais e cálculos demonstrativos. Não são pinouts, esquemas elétricos, calibração, leituras de sensores ou recomendações de uso real.</p>
+</section>
+<script src="/static/instrumentation_lab_v727.js"></script>
+
+<section class="panel" id="v728-control-supervision" style="margin-top:18px">
+<h2>JARVIS 7.28 · Laboratório virtual de controle e supervisão</h2>
+<p class="muted">Editor documental de máquinas de estados, cenários sintéticos de eventos e checklist de requisitos. Não controla hardware.</p>
+<div class="grid2">
+<div><h3>Simulador de estados</h3>
+<label for="v728-states">Estados separados por vírgula</label><input id="v728-states" value="INATIVO,REVISAO,ANALISE,CONCLUIDO"/>
+<label for="v728-initial">Estado inicial</label><input id="v728-initial" value="INATIVO"/>
+<label for="v728-edges">Transições permitidas: origem,destino (uma por linha)</label><textarea id="v728-edges" rows="4">INATIVO,REVISAO
+REVISAO,ANALISE
+ANALISE,CONCLUIDO</textarea>
+<label for="v728-sequence">Sequência de eventos (destinos separados por vírgula)</label><input id="v728-sequence" value="REVISAO,ANALISE,CONCLUIDO"/>
+<button type="button" id="v728-run">Simular máquina de estados</button></div>
+<div><h3>Registro de evento</h3>
+<label for="v728-event-type">Tipo</label><select id="v728-event-type"><option value="operator_review">Revisão do operador</option><option value="synthetic_threshold">Limite sintético</option><option value="scheduled_review">Revisão programada</option><option value="manual_reset">Reinicialização manual (registro)</option></select>
+<label for="v728-title">Título</label><input id="v728-title" value="Alerta demonstrativo para revisão" maxlength="100"/>
+<label for="v728-severity">Classificação documental</label><select id="v728-severity"><option value="informational">Informativo</option><option value="review" selected>Requer revisão</option><option value="critical_demo">Crítico (demonstração)</option></select>
+<button type="button" id="v728-event">Validar registro de evento</button>
+<button type="button" class="secondary" id="v728-requirements">Ver checklist de requisitos</button></div>
+</div>
+<pre id="v728-output" class="list-item" aria-live="polite">Aguardando simulação.</pre>
+<p class="warn">Ambiente exclusivamente virtual. Eventos não acionam respostas automáticas. Não é controlador industrial, sistema instrumentado de segurança ou avaliação de risco certificada.</p>
+</section>
+<script src="/static/control_supervision_v728.js"></script>
+
+<section class="panel" id="v739-julia-cross-device" style="margin-top:18px">
+<h2>Julia 7.39 · Conversa contínua entre dispositivos</h2>
+<p class="muted">Crie uma sessão no Windows e retome-a no Android com o mesmo servidor e token. Voz é iniciada somente por ação explícita; não há escuta permanente.</p>
+<div class="grid2">
+ <div>
+  <label for="v739-device">Identificação deste dispositivo</label><input id="v739-device" maxlength="80" value="Windows principal"/>
+  <label for="v739-session">Sessões salvas</label><select id="v739-session"><option value="">Selecione uma sessão</option></select>
+  <label for="v739-title">Nova conversa</label><input id="v739-title" maxlength="120" value="Projeto de engenharia"/>
+  <button type="button" id="v739-create">Criar sessão</button>
+  <button type="button" class="secondary" id="v739-refresh">Atualizar sessões</button>
+ </div>
+ <div>
+  <label for="v739-message">Mensagem para Julia</label><textarea id="v739-message" rows="5" maxlength="8000" placeholder="Escreva uma solicitação para Julia..."></textarea>
+  <button type="button" id="v739-send">Enviar para Julia / OpenJarvis</button>
+  <button type="button" class="secondary" id="v739-speak">Ler última resposta em voz alta</button>
+  <button type="button" class="secondary" id="v739-dictate">Ditado por voz (iniciar/parar)</button>
+ </div>
+</div>
+<pre id="v739-output" class="list-item" aria-live="polite">Selecione ou crie uma sessão.</pre>
+<label for="v739-context">Resumo contextual compartilhado (salvamento exige confirmação)</label><textarea id="v739-context" rows="3" maxlength="12000" placeholder="Resumo que você deseja manter disponível entre dispositivos..."></textarea>
+<button type="button" class="secondary" id="v739-save-context">Salvar resumo confirmado</button>
+<p class="warn">O resumo só é persistido após confirmação. O ditado depende do suporte do navegador; a gravação não é enviada nem armazenada pelo servidor. Para retomar no Android, abra a mesma instalação da JARVIS e autentique-se no mesmo servidor.</p>
+</section>
+<script src="/static/julia_conversation_v739.js"></script>
+<section class="panel" id="v740-julia-workspace" style="margin-top:18px">
+<h2>Julia 7.40 · Orquestração supervisionada de tarefas</h2>
+<p class="muted">Organize projetos CAD, parâmetros, sketches, firmware e relatórios em um fluxo retomável. Aprovar uma etapa apenas libera seu registro; não executa macros nem grava hardware.</p>
+<div class="grid2"><div><label for="v740-title">Título do fluxo</label><input id="v740-title" value="RAXIAL-01 — revisão integrada" maxlength="160"/><label for="v740-kind">Modelo</label><select id="v740-kind"><option value="engineering">Engenharia</option><option value="research">Pesquisa</option></select><label for="v740-project">Referência do projeto</label><input id="v740-project" value="RAXIAL-01" maxlength="240"/><button type="button" id="v740-create">Criar fluxo</button></div><div><label for="v740-list">Fluxos salvos</label><select id="v740-list"><option value="">Selecione um fluxo</option></select><button type="button" class="secondary" id="v740-refresh">Atualizar</button><button type="button" class="secondary" id="v740-report">Gerar relatório</button></div></div>
+<div id="v740-steps" class="list" aria-live="polite"></div><pre id="v740-output" class="list-item" aria-live="polite">Crie ou selecione um fluxo para visualizar as etapas.</pre>
+<p class="warn">As etapas são registros de coordenação. A execução real continua nos módulos específicos, com revisão humana. Referências de arquivos não são abertas automaticamente.</p>
+</section>
+<script src="/static/julia_workspace_v740.js"></script>
+
+<section class="panel" id="v741-julia-multimodal" style="margin-top:18px">
+<h2>Julia 7.41 · Interface multimodal e dispositivos</h2>
+<p class="muted">Voz iniciada pelo usuário, avatar expressivo, aplicativos Windows autorizados e recursos de compartilhamento Android.</p>
+<div class="grid2">
+ <div>
+  <h3>Expressões da Julia</h3>
+  <div class="button-row"><button type="button" data-j741-expression="neutral">Neutra</button><button type="button" data-j741-expression="happy">Alegre</button><button type="button" data-j741-expression="thinking">Pensativa</button><button type="button" data-j741-expression="concerned">Atenta</button><button type="button" data-j741-expression="wave">Acenar</button></div>
+  <p id="j741-avatar-status" class="muted">Expressões dependem do carregamento do avatar 3D.</p>
+  <h3>Windows · aplicativos autorizados</h3>
+  <button type="button" id="j741-desktop-refresh">Consultar aplicativos</button>
+  <div class="grid2"><select id="j741-app-list"><option value="">Aplicativo autorizado</option></select><button type="button" id="j741-app-prepare">Preparar abertura</button></div>
+  <pre id="j741-desktop-output" class="list-item" aria-live="polite"></pre>
+  <button type="button" class="secondary" id="j741-app-confirm" disabled>Confirmar abertura preparada</button>
+ </div>
+ <div>
+  <h3>Android · compartilhamento</h3>
+  <label for="j741-share-text">Texto ou link para compartilhar</label><textarea id="j741-share-text" rows="2" placeholder="Texto ou endereço HTTPS"></textarea><button type="button" id="j741-share">Abrir compartilhamento Android</button>
+  <label for="j741-file">Enviar arquivo para o espaço JARVIS (máx. 8 MB)</label><input type="file" id="j741-file" accept="image/png,image/jpeg,image/webp,application/pdf,text/plain,text/csv,application/zip" />
+  <button type="button" id="j741-file-send">Compartilhar arquivo com JARVIS</button>
+  <button type="button" class="secondary" id="j741-file-list">Listar arquivos recebidos</button>
+  <h3>Notificações</h3>
+  <label for="j741-notice-title">Título</label><input id="j741-notice-title" maxlength="120" value="Julia · atualização" />
+  <label for="j741-notice-body">Mensagem</label><textarea id="j741-notice-body" rows="2" maxlength="1000"></textarea>
+  <button type="button" id="j741-notice-queue">Preparar notificação</button>
+  <button type="button" class="secondary" id="j741-notice-check">Consultar notificações pendentes</button>
+  <button type="button" class="secondary" id="j741-notice-permission">Autorizar notificações neste navegador</button>
+  <pre id="j741-mobile-output" class="list-item" aria-live="polite"></pre>
+ </div>
+</div>
+<p class="warn">O controle de desktop limita-se à lista autorizada em JARVIS_ALLOWED_APPS e à abertura após confirmação. Não há leitura de janelas de terceiros, captura oculta ou automação arbitrária de teclado/mouse. No Android, a abertura de intents é solicitada pelo cliente; notificações dependem de permissão do sistema e cliente conectado.</p>
+</section>
+<script src="/static/julia_multimodal_v741.js"></script>
+
+<section class="panel" id="j743-workspace" style="margin-top:18px">
+<h2>Julia 7.43 · Orquestração adaptativa e memória semântica</h2>
+<p class="muted">Planejamento de ferramentas por etapa, retomada de execuções, pesquisa textual local e indexação autorizada. A seleção de ferramenta prepara a operação; ações externas continuam exigindo aprovação.</p>
+<div class="grid2">
+ <div><label for="j743-workflow">ID do fluxo 7.42</label><input id="j743-workflow" placeholder="Identificador do workflow"/><button id="j743-plan" type="button">Planejar ferramentas</button></div>
+ <div><label for="j743-run">ID da execução</label><input id="j743-run" placeholder="ID retornado pelo planejamento"/><button id="j743-status" type="button" class="secondary">Consultar / retomar estado</button></div>
+</div>
+<div class="grid2">
+ <div><label for="j743-query">Pesquisar memória</label><input id="j743-query" placeholder="Termos do documento ou projeto"/><button id="j743-search" type="button">Pesquisar</button></div>
+ <div><label for="j743-file">Indexar documento já presente no servidor</label><input id="j743-file" type="file" accept=".pdf,.txt,.md,.csv,.json,.png,.jpg,.jpeg,.webp"/><label for="j743-scope">Permissão</label><select id="j743-scope"><option value="private">Privado</option><option value="paired_devices">Dispositivos pareados</option><option value="workspace">Espaço de trabalho</option></select><button id="j743-file-index" type="button">Indexar referência local</button><button id="j743-android-pick" type="button" class="secondary">Selecionar arquivo no Android</button></div>
+</div>
+<pre id="j743-output" class="list-item" aria-live="polite">Aguardando uma operação.</pre>
+<p class="warn">A indexação de arquivos do navegador exige que o arquivo já esteja em uma pasta autorizada no servidor; no Android, o seletor nativo transfere o conteúdo ao servidor antes da indexação. Busca atual usa sobreposição lexical local, não embeddings semânticos. PDF requer pypdf; OCR requer Tesseract e pytesseract instalados. Não há execução autônoma irrestrita.</p>
+</section>
+<script src="/static/julia_workspace_v743.js"></script>

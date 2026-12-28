@@ -1,0 +1,32 @@
+fastapi>=0.115
+uvicorn[standard]>=0.30
+python-dotenv>=1.0
+requests>=2.32
+pydantic>=2.8
+psutil>=6.0
+mss>=9.0
+Pillow>=10.0
+pyautogui>=0.9.54
+pygetwindow>=0.0.9; platform_system == "Windows"
+openai>=1.50
+anthropic>=0.40
+google-genai>=1.0
+pytest>=8.0
+httpx>=0.27
+kaggle>=1.6.17
+cryptography>=42.0
+
+qrcode[pil]>=7.4.2
+# Bioinformatics (JARVIS 7.12)
+biopython>=1.86,<1.90
+# JARVIS 7.13 uses Biopython PairwiseAligner (already provided by biopython).
+
+# JARVIS 7.34/7.35 optional local desktop integrations
+pywinauto>=0.6.9; platform_system == "Windows"
+playwright>=1.49
+
+# JARVIS 7.36 GLB avatar asset is bundled; Three.js is loaded client-side from CDN.
+# JARVIS 7.43 optional local PDF text extraction
+pypdf>=5.0,<7
+# JARVIS 7.45 optional local neural embeddings; install only when a local model is configured.
+sentence-transformers>=3.0,<6

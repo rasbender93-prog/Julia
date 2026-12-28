@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#071525">
+<meta name="description" content="JARVIS — assistente pessoal local-first, multiagente e multiplataforma">
+<link rel="manifest" href="/static/manifest.webmanifest">
+<link rel="icon" href="/static/icons/jarvis.svg" type="image/svg+xml">
+<title>JARVIS 6.8</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header>
+  <div class="logo">J<span>•</span></div>
+  <div><h1>JARVIS <small>7.5</small></h1><p>PERSONAL INTELLIGENCE SYSTEM</p><a href="/workspace">Abrir Painel Unificado 7.5 →</a></div>
+  <div class="header-actions"><button id="installApp" class="secondary install-button" type="button" hidden>Instalar aplicativo</button><div id="deviceMode" class="device-mode">Detectando dispositivo…</div><div id="status" class="status">● Desconectado</div></div>
+</header>
+<main>
+  <section class="panel platform-panel"><div><strong>JARVIS 6.8 · Instalação simplificada</strong><p class="muted">Windows: instalador próprio. Android: cliente nativo que se conecta ao servidor HTTPS. A PWA continua disponível como alternativa.</p></div><div id="platformAdvice" class="platform-advice" aria-live="polite">Preparando experiência para este dispositivo…</div><details><summary>Guia rápido de instalação</summary><p><b>Windows:</b> execute Instalar-JARVIS.bat para instalar o modo Python, ou use o instalador JARVIS-Setup-6.8.0.exe quando o pacote de release estiver disponível.</p><p><b>Android:</b> instale o APK JARVIS 6.8, abra o aplicativo e escolha “Ler QR Code de pareamento”. Gere o QR nesta seção. O APK exige HTTPS válido e não hospeda o núcleo.</p><p><b>Sem servidor HTTPS:</b> use a interface local no navegador do próprio computador. Não desative a validação de certificados nem exponha a API diretamente à internet.</p></details></section>
+  <section class="panel setup">
+    <h2>Conexão entre dispositivos</h2>
+    <p class="muted">Conecte celular, tablet ou outro computador ao nó JARVIS sempre ligado. Use o endereço HTTPS privado do servidor quando estiver fora da rede local.</p>
+    <label for="apiBase">Endereço do servidor JARVIS</label>
+    <input id="apiBase" type="url" placeholder="https://nome-do-servidor.ts.net" autocomplete="url">
+    <label>Token de acesso</label>
+    <input id="token" type="password" placeholder="Token configurado no .env" autocomplete="off">
+    <div class="actions"><button id="connect">Conectar ao núcleo JARVIS</button><button id="resetEndpoint" class="secondary" type="button">Usar endereço desta página</button></div>
+    <p class="muted">O endereço pode ser lembrado neste dispositivo; o token permanece somente na sessão atual. Não compartilhe o token.</p>
+    <div id="connectivityInfo" class="info" aria-live="polite">Ainda não conectado.</div>
+  </section>
+  <section class="panel" id="vpnPanel">
+    <div class="section-head"><h2>Rede privada · OpenVPN</h2><button id="vpnRefresh" type="button">Verificar OpenVPN</button></div>
+    <p class="muted">Camada privada para conectar dispositivos autorizados ao JARVIS sem publicar diretamente a API na internet. Nesta etapa, o painel detecta o OpenVPN e inspeciona perfis; não instala serviços, cria chaves, altera firewall/rotas nem inicia túneis.</p>
+    <div id="vpnStatus" class="info" aria-live="polite">Estado da VPN ainda não verificado.</div>
+    <h3>Núcleo remoto permanente</h3>
+    <p class="muted">O núcleo remoto pode permanecer ativo com o computador Windows desligado. Tarefas que dependem do Windows só funcionam quando ele estiver conectado.</p>
+    <button id="cloudRefresh" type="button">Verificar prontidão remota</button>
+    <pre id="cloudStatus" class="info" aria-live="polite">Prontidão remota ainda não verificada.</pre>
+    <h3>Planejador de servidor próprio · sem custos</h3>
+    <p class="muted">Informe apenas o que já sabe. O planejador não examina a rede, não instala software e não altera configurações.</p>
+    <label for="hostDevice">Equipamento disponível</label>
+    <select id="hostDevice"><option value="none">Nenhum equipamento separado</option><option value="raspberry">Raspberry Pi ou similar</option><option value="nas">NAS</option><option value="mini_pc">Mini-PC ou computador antigo</option><option value="other">Outro</option></select>
+    <label for="hostOS">Sistema operacional</label>
+    <select id="hostOS"><option value="unknown">Ainda não sei</option><option value="linux">Linux</option><option value="windows">Windows</option><option value="nas_os">Sistema de NAS</option></select>
+    <label for="hostConnection">Conexão à internet</label>
+    <select id="hostConnection"><option value="unknown">Ainda não sei</option><option value="public_ip">IP público conhecido</option><option value="cgnat">CGNAT</option></select>
+    <button id="hostPlan" type="button">Gerar plano sem alterações</button>
+    <pre id="hostPlanResult" class="info" aria-live="polite">Aguardando inventário do equipamento.</pre>
+    <details><summary>Inspecionar perfil .ovpn (sem salvar)</summary>
+      <p class="muted">Cole um perfil de teste sem chaves privadas, certificados ou senhas. O conteúdo é analisado em memória e não é armazenado.</p>
+      <textarea id="vpnProfile" rows="5" maxlength="65536" placeholder="client\ndev tun\nproto udp\nremote vpn.example.net 1194"></textarea>
+      <button id="vpnInspect" type="button">Inspecionar perfil</button>
+      <pre id="vpnInspectResult" class="info"></pre>
+    </details>
+  </section>
+  <section class="panel">
+    <div class="section-head"><h2>Assistente</h2><select id="provider">
+      <option value="ollama">Ollama local</option>
+      <option value="openai">OpenAI</option>
+      <option value="claude">Claude</option>
+      <option value="gemini">Gemini</option>
+      <option value="kimi">Kimi K3 (API)</option>
+    </select></div>
+    <div id="chat" class="chat"><div class="bubble assistant">Olá. Sou o JARVIS. Conecte-se ao computador matriz para começar.</div></div>
+    <form id="chatForm">
+      <textarea id="message" rows="2" placeholder="Digite uma tarefa ou pergunta..." required></textarea>
+      <button type="submit">Enviar ↗</button>
+    </form>
+  </section>
+  <section class="panel orchestration-panel">
+    <div class="section-head"><h2>Central multiagente · Hive</h2><button id="refreshOrchestration">Atualizar painel</button></div>
+    <p class="muted">Agentes com permissões limitadas. Desenvolvedor e Revisor podem executar somente a suíte fixa de testes do próprio repositório após aprovação e confirmação. Não executam comandos descritos no texto das tarefas.</p>
+    <div id="agentRoster" class="agent-roster"></div>
+    <h3>Nova tarefa</h3>
+    <input id="taskTitle" maxlength="180" placeholder="Título da tarefa">
+    <textarea id="taskDescription" rows="3" maxlength="5000" placeholder="Objetivo, contexto e critérios de conclusão"></textarea>
+    <div class="actions"><select id="taskAgent"><option value="">Recomendação automática</option></select><select id="taskPriority"><option value="low">Baixa</option><option value="normal" selected>Normal</option><option value="high">Alta</option><option value="urgent" disabled>Urgente (indisponível)</option></select><button id="createTask">Propor tarefa</button></div>
+    <div id="taskFeedback" class="info"></div>
+    <h3>Quadro de tarefas</h3>
+    <div id="taskBoard" class="task-board"></div>
+  </section>
+  <section class="panel">
+    <h2>Centro de operações</h2>
+    <div class="actions">
+      <button id="hardware">Diagnóstico do computador</button>
+      <button id="capture">Capturar tela agora</button>
+    </div>
+    <div id="hardwareInfo" class="info"></div>
+    <img id="screenImage" class="screen" alt="Captura de tela sob demanda" hidden>
+  </section>
+  <section class="panel">
+    <h2>Computação em nuvem · Kaggle</h2>
+    <p class="muted">Preparar e executar um diagnóstico de recursos no Kaggle. O envio exige confirmação e usa a quota da sua conta.</p>
+    <div class="actions"><button id="kaggleCheck">Verificar Kaggle</button><span id="kaggleStatus" class="info"></span></div>
+    <div class="actions"><input id="kaggleUser" placeholder="Usuário Kaggle"><input id="kaggleSlug" placeholder="ID do notebook (ex.: jarvis-check-01)"></div>
+    <div class="actions"><select id="kaggleGpu"><option value="none">CPU</option><option value="gpu">GPU (se disponível)</option></select><button id="kagglePrepare">Preparar tarefa</button><button id="kaggleSubmit">Enviar após confirmação</button></div>
+    <div class="actions"><button id="kaggleJobStatus">Consultar execução</button><button id="kaggleOutput">Baixar relatório</button></div>
+    <div id="kaggleResult" class="info"></div>
+  </section>
+  <section class="panel">
+    <h2>Backup e recuperação</h2>
+    <p class="muted">Cria snapshots consistentes do banco SQLite no computador matriz. Arquivos .env, tokens e credenciais não são incluídos. Restauração substitui o banco: faça-a com o servidor parado.</p>
+    <div class="actions"><button id="backupCreate">Criar backup agora</button><button id="backupRefresh" class="secondary">Listar backups</button></div>
+    <div id="backupResult" class="info" aria-live="polite"></div>
+    <label for="backupId">Identificador do backup</label><input id="backupId" placeholder="jarvis-db-...zip">
+    <label class="muted"><input id="backupConfirm" type="checkbox"> Li o aviso: a restauração substitui o banco atual e cria um backup de segurança.</label>
+    <button id="backupRestore" class="secondary">Restaurar backup selecionado</button>
+  </section>
+  <section class="panel">
+    <h2>Roteador de computação híbrida</h2>
+    <p class="muted">Recomenda onde executar cada tipo de tarefa, considerando privacidade, GPU, memória e orçamento. Não envia dados nem inicia recursos na nuvem.</p>
+    <div class="grid-inputs">
+      <label>Tarefa<select id="computeWorkload"><option value="chat_inference">Inferência conversacional</option><option value="3d_reconstruction">Reconstrução 3D</option><option value="video_generation">Geração de vídeo</option><option value="test_suite">Testes automatizados</option><option value="batch_research">Pesquisa em lote</option></select></label>
+      <label>Privacidade<select id="computePrivacy"><option value="local_only">Somente local</option><option value="restricted" selected>Restrito</option><option value="public">Público</option></select></label>
+      <label>Memória RAM (GB)<input id="computeRam" type="number" min="1" max="2048" value="16"></label>
+      <label>Orçamento<select id="computeBudget"><option value="unknown">Desconhecido</option><option value="low">Baixo</option><option value="normal">Normal</option><option value="flexible">Flexível</option></select></label>
+    </div>
+    <label class="muted"><input id="computeGpu" type="checkbox"> GPU local disponível</label>
+    <button id="computeRecommend">Analisar melhor ambiente</button><pre id="computeResult" class="info"></pre>
+  </section>
+  <section class="panel">
+    <h2>Laboratório de jogos</h2>
+    <p class="muted">Teste curto de teclado em jogo próprio, ambiente de desenvolvimento ou partida offline. Não automatiza partidas competitivas.</p>
+    <div class="actions"><input id="gameKeys" value="w" placeholder="Teclas: w,a,s,d,space"><input id="gameDuration" type="number" min="1" max="10" value="2"></div>
+    <label class="muted"><input id="gameOffline" type="checkbox"> Confirmo que é um jogo meu, ambiente de teste ou partida offline.</label><br><label class="muted"><input id="gameNonviolent" type="checkbox"> Confirmo que é um jogo não violento, de lógica ou simulação educacional.</label>
+    <button id="gameTest">Executar teste de teclado</button>
+    <div id="gameResult" class="info"></div>
+  </section>
+  <section class="panel">
+    <h2>Assistente de anúncios</h2>
+    <p class="muted">Nesta versão, o JARVIS não bloqueia anúncios nem simula visualizações. A etapa seguinte poderá reconhecer controles oficiais como “Pular anúncio” e pedir sua autorização antes de acioná-los.</p>
+  </section>
+
+  <section class="panel">
+    <h2>Defesa cibernética</h2>
+    <p class="muted">Auditoria local e orientação de resposta a incidentes. Sem varredura de terceiros, exploração ou acesso a dispositivos alheios.</p>
+    <div class="actions"><button id="cyberAudit">Auditar este computador</button></div>
+    <textarea id="incidentSummary" rows="2" placeholder="Descreva um alerta recebido (sem senhas ou dados pessoais)..."></textarea>
+    <button id="incidentPlan">Gerar plano defensivo</button>
+    <pre id="cyberResult" class="info"></pre>
+  </section>
+  <section class="panel">
+    <h2>Robótica e drones · simulador</h2>
+    <p class="muted">Simulação 2D isolada. Não controla drones, câmeras ou dispositivos físicos e não procura dispositivos próximos.</p>
+    <div class="actions"><input id="simX" type="number" value="0" placeholder="X"><input id="simY" type="number" value="0" placeholder="Y"></div>
+    <div class="actions"><input id="simDx" type="number" value="5" placeholder="ΔX"><input id="simDy" type="number" value="2" placeholder="ΔY"><button id="simStep">Simular movimento</button></div>
+    <pre id="roboticsResult" class="info"></pre>
+  </section>
+  <section class="panel">
+    <h2>Pesquisa acadêmica</h2>
+    <p class="muted">Trilhas de estudo em neurociências, interfaces cérebro-máquina, medicina, filosofia, robótica e biomecânica. O JARVIS apoia pesquisa; não possui títulos acadêmicos ou habilitação profissional.</p>
+    <button id="researchMap">Ver mapa de pesquisa</button>
+    <pre id="researchResult" class="info"></pre>
+  </section>
+  <section class="panel">
+    <h2>Biomecânica · análise geométrica</h2>
+    <p class="muted">Informe três pontos 2D (A–B–C) para calcular o ângulo em B. Uso educacional e exercícios não contactuais; não é avaliação clínica.</p>
+    <div class="actions"><input id="pointA" value="0,0" placeholder="Ponto A: x,y"><input id="pointB" value="1,0" placeholder="Ponto B: x,y"><input id="pointC" value="1,1" placeholder="Ponto C: x,y"></div>
+    <button id="calcAngle">Calcular ângulo</button>
+    <pre id="biomechResult" class="info"></pre>
+  </section>
+  <section class="panel">
+    <h2>Atualização semanal supervisionada</h2>
+    <p class="muted">Consulta commits de repositórios selecionados e gera uma proposta. Não instala pacotes, altera código ou atualiza políticas automaticamente.</p>
+    <button id="weeklyReview">Executar revisão agora</button>
+    <pre id="weeklyResult" class="info"></pre>
+  </section>
+  <section class="panel">
+    <h2>Abrir aplicativo autorizado</h2>
+    <p class="muted">Somente programas cadastrados pelo proprietário no arquivo .env.</p>
+    <div class="actions">
+      <input id="appName" placeholder="Ex.: notepad ou calc">
+      <button id="launch">Solicitar abertura</button>
+    </div>
+    <div id="launchResult" class="info"></div>
+  </section>
+  <section class="panel">
+    <h2>Centro de cibersegurança defensiva</h2>
+    <p class="muted">Trilha de aprendizagem, inventário das dependências deste projeto e auditoria local. Sem varredura de terceiros.</p>
+    <div class="actions"><button id="cyberLearning">Trilha de estudos</button><button id="cyberDependencies" class="secondary">Inventário de dependências</button></div>
+    <pre id="cyberLearningResult" class="info"></pre>
+  </section>
+  <section class="panel">
+    <h2>Engenharia multidisciplinar</h2>
+    <p class="muted">Conceitos, cálculos preliminares, simulações e modelos CAD não estruturais. Não substitui projeto profissional ou validação física.</p>
+    <button id="engineeringCapabilities">Ver capacidades</button>
+    <h3>Simulação elétrica de baixa tensão</h3>
+    <div class="grid-inputs">
+      <label>Vin (V)<input id="vin" type="number" min="0" max="24" value="5"></label>
+      <label>R1 (Ω)<input id="r1" type="number" min="1" value="1000"></label>
+      <label>R2 (Ω)<input id="r2" type="number" min="1" value="1000"></label>
+    </div>
+    <button id="voltageDivider">Calcular divisor ideal</button>
+    <h3>Gerador CAD — caixa genérica aberta</h3>
+    <div class="grid-inputs">
+      <label>Largura (mm)<input id="cadWidth" type="number" min="20" max="200" value="60"></label>
+      <label>Profundidade (mm)<input id="cadDepth" type="number" min="20" max="200" value="40"></label>
+      <label>Altura (mm)<input id="cadHeight" type="number" min="10" max="100" value="25"></label>
+    </div>
+    <button id="generateCad">Gerar código OpenSCAD</button><button id="copyCad" class="secondary">Copiar código</button>
+    <pre id="engineeringResult" class="info"></pre>
+  </section>
+  <section class="panel">
+    <h2>Interface de linguagem</h2>
+    <p class="muted">Perfil de comunicação ajustável. O JARVIS revisa periodicamente a interface, mas não muda suas preferências sem autorização.</p>
+    <label for="languageProfile">Estilo de comunicação</label>
+    <select id="languageProfile"><option value="empathetic">Acolhedor e empático</option><option value="balanced">Equilibrado e objetivo</option><option value="technical">Técnico e detalhado</option></select>
+    <button id="saveLanguage">Salvar preferência</button><pre id="languageResult" class="info"></pre>
+  </section>
+  <section class="panel media-studio">
+    <div class="section-head"><h2>Estúdio criativo · imagens e vídeos</h2><span class="media-pill">JARVIS 3.7</span></div>
+    <p class="muted">Geração por provedor externo, com credenciais guardadas apenas no computador matriz. Cada envio pode consumir créditos; a confirmação é obrigatória. Nesta etapa: texto para imagem/vídeo, sem upload de arquivos.</p>
+    <div class="actions"><button id="mediaCheck">Verificar configuração</button><span id="mediaProviderStatus" class="info"></span></div>
+    <div class="grid-inputs">
+      <label>Tipo de criação<select id="mediaSurface"><option value="image">Imagem</option><option value="video">Vídeo</option></select></label>
+      <label>Modelo autorizado<select id="mediaModel"><option value="">Verifique a configuração</option></select></label>
+      <label>Proporção<select id="mediaRatio"><option>16:9</option><option>9:16</option><option>1:1</option><option>4:3</option><option>3:4</option><option>3:2</option><option>2:3</option><option>21:9</option></select></label>
+      <label id="mediaDurationWrap">Duração do vídeo<select id="mediaDuration"><option value="5">5 segundos</option><option value="8">8 segundos</option><option value="10">10 segundos</option></select></label>
+    </div>
+    <label for="mediaPrompt">Descrição da cena</label>
+    <textarea id="mediaPrompt" rows="4" maxlength="4000" placeholder="Descreva o tema, ambiente, personagens originais, estilo visual, iluminação, enquadramento e movimento desejado..."></textarea>
+    <label class="muted"><input id="mediaConfirm" type="checkbox"> Confirmo que quero enviar esta solicitação ao provedor e que ela poderá consumir créditos ou saldo.</label>
+    <button id="mediaGenerate">Enviar para geração</button>
+    <div id="mediaResult" class="info" aria-live="polite"></div>
+    <h3>Trabalhos recentes</h3><button id="mediaHistory" class="secondary">Atualizar galeria</button>
+    <div id="mediaGallery" class="media-gallery"></div>
+  </section>
+
+  <section class="panel creative-advanced">
+    <div class="section-head"><h2>Laboratório 3D · TripoSplat</h2><span class="media-pill">Imagem → cena 3D</span></div>
+    <p class="muted">Reconstrói uma imagem em Gaussian splats para visualização 3D. A saída PLY/SPLAT não é uma malha CAD e não substitui STL/STEP para impressão 3D.</p>
+    <button id="creativeCheck">Verificar componentes criativos</button>
+    <pre id="creativeStatus" class="info"></pre>
+    <label for="tripoImage">Imagem de referência (PNG, JPEG ou WebP; até 10 MB)</label>
+    <input id="tripoImage" type="file" accept="image/png,image/jpeg,image/webp">
+    <div class="grid-inputs">
+      <label>Detalhe<select id="tripoCount"><option value="32768">32.768 Gaussianas</option><option value="65536" selected>65.536 Gaussianas</option><option value="131072">131.072 Gaussianas</option><option value="262144">262.144 Gaussianas</option></select></label>
+      <label>Formato<select id="tripoFormat"><option value="ply">PLY</option><option value="splat">SPLAT</option></select></label>
+    </div>
+    <label class="muted"><input id="tripoConfirm" type="checkbox"> Confirmo o processamento local, que pode exigir bastante memória e GPU.</label>
+    <button id="tripoGenerate">Reconstruir cena 3D</button>
+    <label for="tripoTask">ID da tarefa</label><input id="tripoTask" placeholder="Será preenchido após o envio">
+    <button id="tripoRefresh" class="secondary">Consultar tarefa</button>
+    <pre id="tripoResult" class="info" aria-live="polite"></pre>
+  </section>
+  <section class="panel cinematic-studio">
+    <div class="section-head"><h2>Direção cinematográfica</h2><span class="media-pill">Roteiro → storyboard → filme</span></div>
+    <p class="muted">Planeja documentários, explicadores científicos e vídeos narrados. O plano inclui pontos de aprovação, direitos de imagem, narração, câmera, som e legendas.</p>
+    <label>Título<input id="cinematicTitle" maxlength="120" placeholder="Ex.: Como funciona a energia solar"></label>
+    <label>Tema e objetivo<textarea id="cinematicTopic" rows="3" maxlength="2500" placeholder="Explique o assunto, público e mensagem principal..."></textarea></label>
+    <div class="grid-inputs">
+      <label>Duração<select id="cinematicDuration"><option value="30">30 s</option><option value="60">60 s</option><option value="90" selected>90 s</option><option value="120">120 s</option><option value="180">180 s</option></select></label>
+      <label>Estilo<select id="cinematicStyle"><option value="explainer">Explicador</option><option value="documentary">Documentário</option><option value="engineering">Ciência e engenharia</option><option value="history">História</option><option value="product">Apresentação de produto</option></select></label>
+    </div>
+    <button id="cinematicPlan">Criar plano de produção</button>
+    <pre id="cinematicResult" class="info"></pre>
+  </section>
+
+  <section class="panel">
+    <div class="section-head"><h2>Dispositivos e sincronização incremental</h2><span class="media-pill">JARVIS 6.8</span></div>
+    <p class="muted">Pareamento por QR Code de uso único para o cliente Android, sessão individual revogável, exportação criptografada e revisão humana de conflitos. Não abre portas nem ativa sincronização de rede.</p>
+    <label for="pairServerUrl">Endereço que o celular usará para chegar ao servidor</label>
+    <input id="pairServerUrl" type="url" placeholder="https://jarvis.seu-dominio-ou-vpn" autocomplete="url">
+    <div class="actions"><button id="pairQr" class="secondary">Gerar QR Code para Android</button><button id="pairCode" class="secondary">Gerar código manual</button></div>
+    <div id="pairQrWrap" class="info" hidden><img id="pairQrImage" alt="QR Code temporário de pareamento" style="width:min(260px,100%);height:auto;display:block;margin:8px auto"><p id="pairQrExpiry" class="muted"></p></div>
+    <pre id="pairCodeResult" class="info" aria-live="polite"></pre>
+    <button id="deviceRefresh" class="secondary">Listar dispositivos autorizados</button>
+    <pre id="deviceList" class="info" aria-live="polite"></pre>
+    <label for="syncPassphrase">Frase-senha para pacote criptografado (mínimo 12 caracteres)</label>
+    <input id="syncPassphrase" type="password" minlength="12" autocomplete="new-password" placeholder="Não reutilize sua senha de outros serviços">
+    <button id="syncEncryptedExport">Exportar pacote criptografado</button>
+    <pre id="syncEncryptedResult" class="info" aria-live="polite"></pre>
+    <button id="conflictRefresh" class="secondary">Consultar conflitos pendentes</button>
+    <pre id="conflictList" class="info" aria-live="polite"></pre>
+  </section>
+  <footer>JARVIS 6.8 · Android, tablets e Windows · Sincronização local-first · Ações supervisionadas</footer>
+</main>
+<script src="/static/app.js"></script>
+<script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("/sw.js",{scope:"/"}).catch(()=>{}));}</script>
+<link rel="stylesheet" href="/static/desktop_companion_v729.css"><script src="/static/desktop_companion_v729.js"></script><link rel="stylesheet" href="/static/julia_v734.css"><script src="/static/julia_v734.js"></script></body></html>

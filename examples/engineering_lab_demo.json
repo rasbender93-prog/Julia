@@ -1,0 +1,100 @@
+{
+  "schema": "jarvis.scene.v1",
+  "title": "Conjunto demonstrativo — base, eixo e rotor",
+  "description": "Modelo didático simplificado; não representa projeto validado.",
+  "units": "mm",
+  "coordinate_system": "right-handed-y-up",
+  "renderer_target": "threejs",
+  "objects": [
+    {
+      "id": "base",
+      "name": "Base",
+      "geometry": "box",
+      "dimensions": [
+        140.0,
+        18.0,
+        100.0
+      ],
+      "position": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "material": {
+        "color": "#526b82",
+        "roughness": 0.65,
+        "metalness": 0.05
+      }
+    },
+    {
+      "id": "eixo",
+      "name": "Eixo",
+      "geometry": "cylinder",
+      "dimensions": [
+        12.0,
+        65.0,
+        12.0
+      ],
+      "position": [
+        0.0,
+        41.5,
+        0.0
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "material": {
+        "color": "#b8c2cc",
+        "roughness": 0.65,
+        "metalness": 0.05
+      }
+    },
+    {
+      "id": "rotor",
+      "name": "Rotor",
+      "geometry": "torus",
+      "dimensions": [
+        58.0,
+        10.0,
+        58.0
+      ],
+      "position": [
+        0.0,
+        73.0,
+        0.0
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "material": {
+        "color": "#d69a42",
+        "roughness": 0.65,
+        "metalness": 0.05
+      }
+    }
+  ],
+  "object_count": 3,
+  "validation": {
+    "passed": true,
+    "checks": [
+      "unique_ids",
+      "supported_geometry",
+      "positive_dimensions",
+      "bounded_coordinates",
+      "valid_colors"
+    ]
+  },
+  "limitations": [
+    "Manifesto paramétrico; não é ainda um arquivo GLB/FBX.",
+    "Não substitui validação estrutural, tolerâncias ou análise de engenharia."
+  ]
+}
