@@ -28,7 +28,7 @@ jobs:
 
       - name: Integrar arquivos
         run: |
-          rsync -a --exclude='README.md' /tmp/jarvis/JARVIS_7_49/ ./
+          rsync -a --exclude='README.md' --exclude='.github/workflows/***' /tmp/jarvis/JARVIS_7_49/ ./
           rm "github/workflows/JARVIS_7_49_source.zip"
 
       - name: Registrar importação
