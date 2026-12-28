@@ -1,0 +1,41 @@
+name: Importar pacote JARVIS 7.49
+
+on:
+  push:
+    branches:
+      - integration/jarvis-7.49-android-blender
+    paths:
+      - '.github/workflows/import-julia-package.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  import-package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: integration/jarvis-7.49-android-blender
+
+      - name: Extrair pacote
+        run: |
+          ZIP="github/workflows/JARVIS_7_49_source.zip"
+          test -f "$ZIP"
+          mkdir -p /tmp/jarvis
+          unzip -q "$ZIP" -d /tmp/jarvis
+          test -d /tmp/jarvis/JARVIS_7_49
+
+      - name: Integrar arquivos
+        run: |
+          rsync -a --exclude='README.md' /tmp/jarvis/JARVIS_7_49/ ./
+          rm "$ZIP"
+
+      - name: Registrar importação
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git diff --cached --quiet && exit 0
+          git commit -m "chore: import JARVIS 7.49"
+          git push origin HEAD:integration/jarvis-7.49-android-blender
