@@ -77,6 +77,18 @@ def validate(path):
         "functional_structure": True,
     }
 
-
 if __name__ == "__main__":
-    print(json.dumps(validate(sys.argv[1]), ensure_ascii=False, indent=2))
+    import argparse
+
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--input", required=True)
+    args = parser.parse_args(
+        sys.argv[sys.argv.index("--") + 1:]
+        if "--" in sys.argv else []
+    )
+
+    print(json.dumps(
+        validate(args.input),
+        ensure_ascii=False,
+        indent=2
+    ))
