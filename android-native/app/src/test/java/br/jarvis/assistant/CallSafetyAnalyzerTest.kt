@@ -25,7 +25,7 @@ class CallSafetyAnalyzerTest {
         val result = CallSafetyAnalyzer.analyze("A pessoa informou o horário de atendimento da loja.")
         assertEquals("sem_indicios_claros", result.getString("risk_level"))
         assertTrue(result.getJSONArray("advice").getString(0).contains("não prova"))
-        assertTrue(result.getString("disclaimer").contains("não determina fraude"))
+        assertTrue(result.getString("disclaimer").contains("nem determina fraude com certeza"))
     }
 
     @Test fun outputExplicitlyStatesLocalPrivacy() {
