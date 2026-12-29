@@ -60,12 +60,16 @@ jobs:
         run: |
           sudo apt-get install -y python3-numpy
           blender --background --python-expr "import numpy; print('NumPy OK:', numpy.__version__)"
-      - name: Gerar avatar
+       - name: Gerar avatar
         run: |
-          blender --background --python tools/blender/build_julia_rig_v749.py --             --input jarvis/static/assets/julia_starter_v736.glb             --output jarvis/static/assets/julia_functional_v749.glb
+          blender --background --python tools/blender/build_julia_rig_v749.py -- \
+            --input jarvis/static/assets/julia_starter_v736.glb \
+            --output jarvis/static/assets/julia_functional_v749.glb
       - name: Validar GLB
         run: |
-          blender --background --python tools/blender/validate_julia_glb_v749.py --             --input jarvis/static/assets/julia_functional_v749.glb
+          test -s jarvis/static/assets/julia_functional_v749.glb
+          blender --background --python tools/blender/validate_julia_glb_v749.py -- \
+            --input jarvis/static/assets/julia_functional_v749.glb
       - name: Publicar avatar
         uses: actions/upload-artifact@v4
         with:
