@@ -26,7 +26,7 @@ def test_runtime_sync_key_is_not_bundled_or_tracked():
 
 def test_android_and_workflow_versions_are_65():
     gradle = (ROOT / 'android-native/app/build.gradle').read_text()
-    workflow = (ROOT / '.github/workflows/release-builds.yml').read_text()
+    workflow = (ROOT / '.github/workflows/validate-julia.yml').read_text()
     main = (ROOT / 'jarvis/main.py').read_text()
     assert "versionName '7.49.0'" in gradle and 'versionCode 749' in gradle
     assert 'v6.8.*' in workflow and 'JARVIS-Android-6.8' in workflow
