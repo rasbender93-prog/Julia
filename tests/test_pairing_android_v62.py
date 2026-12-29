@@ -24,7 +24,7 @@ def test_device_self_revocation_route_exists():
     assert "device_session_revoke_self" in main
 
 def test_release_workflow_targets_62():
-    workflow = (ROOT / ".github/workflows/release-builds.yml").read_text()
+    workflow = (ROOT / ".github/workflows/validate-julia.yml").read_text()
     assert "v6.8.*" in workflow and "JARVIS-Android-6.8" in workflow and "JARVIS-Windows-6.8" in workflow
 
 def test_self_revocation_revokes_only_the_calling_session(tmp_path, monkeypatch):
