@@ -27,7 +27,7 @@ def test_strict_validator_rejects_unrigged_starter_glb():
 
 def test_android_release_metadata_and_ci_are_current():
     gradle = (ROOT / "android-native/app/build.gradle").read_text(encoding="utf-8")
-    workflow = (ROOT / ".github/workflows/jarvis-7.49-validation.yml").read_text(encoding="utf-8")
+    workflow = (ROOT / ".github/workflows/validate-julia.yml").read_text(encoding="utf-8")
     assert "versionCode 749" in gradle
     assert "versionName '7.49.0'" in gradle
     assert "testDebugUnitTest" in workflow
