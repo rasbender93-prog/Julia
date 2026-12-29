@@ -16,7 +16,7 @@ def test_android_native_client_is_https_only():
 def test_android_project_and_release_workflow_exist():
     assert (ROOT/'android-native/settings.gradle').is_file()
     assert (ROOT/'android-native/app/src/main/assets/setup.html').is_file()
-    workflow=(ROOT/'.github/workflows/release-builds.yml').read_text()
+    workflow=(ROOT/'.github/workflows/validate-julia.yml').read_text()
     assert 'assembleDebug' in workflow
     assert 'JARVIS-Windows-6.8' in workflow
 
