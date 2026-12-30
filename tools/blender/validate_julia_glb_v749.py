@@ -82,10 +82,8 @@ if __name__ == "__main__":
 
     parser = argparse.ArgumentParser()
     parser.add_argument("--input", required=True)
-    args = parser.parse_args(
-        sys.argv[sys.argv.index("--") + 1:]
-        if "--" in sys.argv else []
-    )
+    argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else sys.argv[1:]
+    args = parser.parse_args(argv)
 
     print(json.dumps(
         validate(args.input),

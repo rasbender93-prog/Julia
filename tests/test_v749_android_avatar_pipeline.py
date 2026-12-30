@@ -35,6 +35,7 @@ def test_android_release_metadata_and_ci_are_current():
     assert "bundleRelease" in workflow
     assert "build_julia_rig_v749.py" in workflow
     assert "validate_julia_glb_v749.py" in workflow
+    assert "python3-numpy" in workflow
 
 
 def test_strict_validator_accepts_complete_minimal_glb_structure(tmp_path):
