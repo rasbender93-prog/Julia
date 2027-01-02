@@ -21,3 +21,7 @@ data/device_transport.sqlite*
 jarvis.db*
 data/device_transport.key
 data/device_transport.sqlite*
+
+# Proteger todas as configuracoes locais
+.env*
+!.env.example
